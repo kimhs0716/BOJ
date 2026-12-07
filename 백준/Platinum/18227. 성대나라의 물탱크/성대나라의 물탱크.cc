@@ -1,0 +1,120 @@
+#include <bits/stdc++.h>
+
+#pragma GCC optimize("O3,unroll-loops")
+
+using namespace std;
+
+using ll = long long;
+using vl = vector<ll>;
+using vvl = vector<vl>;
+using pll = pair<ll, ll>;
+using ld = long double;
+using vd = vector<ld>;
+using ull = unsigned long long;
+using vp = vector<pll>;
+using vvp = vector<vp>;
+using tlll = array<ll, 3>;
+
+#define endl '\n'
+
+void setup() {
+#ifdef KIMHS
+    freopen("input.txt", "r", stdin);
+    freopen("output.txt", "w", stdout);
+#else
+    ios::sync_with_stdio(0);
+    cin.tie(0);
+    cout.tie(0);
+#endif
+}
+
+template <typename T>
+ostream& operator<<(ostream &os, vector<T> arr) {
+    if (arr.size()==0) return os<<"()";
+    os<<'(';
+    for (ll i=0;i<arr.size()-1;i++) os<<arr[i]<<' ';
+    if (arr.size()) os<<arr.back();
+    return os<<')';
+}
+
+constexpr ll MOD = 1e9+7;
+// constexpr ll MOD = 998'244'353;
+constexpr ll INF = 4e18;
+constexpr ld eps = 1e-8;
+
+void preprocess() {
+    ll i, j;
+}
+
+struct SEG {
+    ll n;
+    vl seg;
+    SEG(ll n) : n(n), seg(n<<2) {}
+    void update(ll i, ll l, ll r, ll t, ll v) {
+        if (l==r) {
+            seg[i] += v;
+            return;
+        }
+        ll m = (l+r)>>1;
+        if (t<=m) update(i<<1, l, m, t, v);
+        else update(i<<1|1, m+1, r, t, v);
+        seg[i] = seg[i<<1]+seg[i<<1|1];
+    }
+    void update(ll t, ll v) {
+        update(1, 0, n-1, t, v);
+    }
+    ll query(ll i, ll l, ll r, ll s, ll e) {
+        if (r<s || e<l) return 0;
+        if (s<=l && r<=e) return seg[i];
+        ll m = (l+r)>>1;
+        return query(i<<1, l, m, s, e) + query(i<<1|1, m+1, r, s, e);
+    }
+    ll query(ll s, ll e) {
+        return query(1, 0, n-1, s, e);
+    }
+};
+
+void solve(ll tc) {
+    ll i, j;
+    ll n, r; cin>>n>>r;
+    --r;
+    vvl adj(n);
+    for (i=0;i<n-1;i++) {
+        ll u, v; cin>>u>>v;
+        --u; --v;
+        adj[u].push_back(v);
+        adj[v].push_back(u);
+    }
+    vl dep(n), in(n), out(n);
+    ll t = 0;
+    function<void(ll, ll)> dfs = [&](ll u, ll p) {
+        in[u] = t++;
+        for (ll v : adj[u]) {
+            if (v==p) continue;
+            dep[v] = dep[u]+1;
+            dfs(v, u);
+        }
+        out[u] = t-1;
+    };
+    dep[r] = 1;
+    dfs(r, -1);
+    SEG seg(n);
+    ll q; cin>>q;
+    while (q--) {
+        ll a, b; cin>>a>>b;
+        --b;
+        if (a==1) seg.update(in[b], 1);
+        else cout<<seg.query(in[b], out[b]) * dep[b]<<endl;
+    }
+}
+
+int main() {
+    setup();
+    preprocess();
+
+    ll testcase = 1;
+    // cin >> testcase;
+    for (ll i = 1; i <= testcase; i++) {
+        solve(i);
+    }
+}
